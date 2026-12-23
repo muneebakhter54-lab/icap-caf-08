@@ -73,6 +73,13 @@ table.m{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
 table.m th,table.m td{border:1px solid #d9cdc2;padding:5px 8px;text-align:left;vertical-align:top}table.m th{background:#f6ece5}
 details.card summary{cursor:pointer;font-weight:700;color:var(--mar2);font-size:18px;padding:14px 18px}
 details.card .in{padding:0 18px 16px}
+.altbtn{margin-top:8px}.altbox{margin-top:8px;background:#fbf6ee;border:1px dashed var(--gold);border-radius:10px;padding:10px}
+.altbox textarea{width:100%;min-height:70px;border:1px solid #d4c6b9;border-radius:8px;padding:8px;line-height:1.5}
+.altbox .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}.altbox .hint{font-size:13px;color:#6b5a52}
+.tp textarea{width:100%;min-height:90px;border:1px solid #d4c6b9;border-radius:8px;padding:8px}
+.tp .rq{border:1px solid #e6d9c6;border-radius:10px;padding:10px;margin-top:8px;background:#fff}.tp .rq .q{font-size:13px;color:#6b5a52}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--mar2);color:#fff;padding:10px 18px;border-radius:10px;z-index:50;font-size:15px;max-width:90vw}
+footer.site a{color:#f1dcc0;text-decoration:underline;cursor:pointer}
 footer.site{margin-top:40px;background:var(--mar2);color:#f1dcc0;padding:22px 0;border-top:4px solid var(--gold);font-size:14px}
 footer.site b{display:block;color:#fff;font-size:16px}
 .note{font-size:13.5px;color:var(--muted)}
@@ -99,10 +106,11 @@ footer.site b{display:block;color:#fff;font-size:16px}
     <section id="right">
       <div class="card p" id="practice"></div>
       <div id="report"></div>
+      <div id="tutor"></div>
     </section>
   </div>
 </div></main>
-<footer class="site"><div class="wrap"><b>Tutor: Muneeb Akhter — CAF 08 Audit and Assurance Essentials</b>Practice, Grade &amp; Review — Topic-wise &amp; Paper-wise Past Paper Bank. Marking runs on this device only and is an estimate of concept coverage, not an official ICAP result.</div></footer>
+<footer class="site"><div class="wrap"><b>Tutor: Muneeb Akhter — CAF 08 Audit and Assurance Essentials</b>Practice, Grade &amp; Review — Topic-wise &amp; Paper-wise Past Paper Bank. Marking runs on this device only and is an estimate of concept coverage, not an official ICAP result. <a id="tutorLink">Tutor mode</a></div></footer>
 
 <script>
 /* =====================================================================================
@@ -138,6 +146,30 @@ const CUSTOM_QUESTIONS = [
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = { get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch (e) {} } };
+/* =====================================================================================
+   LEARNING (tutor-approved).  Approved alternative wordings are stored per marking point and are used
+   as extra reference answers for that point.  Nothing is learned automatically from students, so a wrong
+   or exaggerated answer can never teach the marker.
+   1. TUTOR_PIN  : opens Tutor mode (footer link). Change it before sharing. It only stops casual use.
+   2. LEARNED    : paste the JSON from Tutor mode ("Copy learned JSON") here to make it permanent for everyone.
+   ===================================================================================== */
+const TUTOR_PIN = "muneeb2027";
+const LEARNED = {
+  /* "S21-Q8-a": { "3": ["A flowchart shows only the flow of documents, not the details of controls"] } */
+};
+let LEARN = {};
+function loadLearn(){
+  LEARN = JSON.parse(JSON.stringify(LEARNED));
+  try {
+    const l = JSON.parse(store.get('caf08off_learned') || '{}');
+    Object.keys(l).forEach(q => Object.keys(l[q]).forEach(i => {
+      LEARN[q] = LEARN[q] || {}; const cur = LEARN[q][i] = LEARN[q][i] || [];
+      l[q][i].forEach(x => { if (cur.indexOf(x) < 0) cur.push(x); });
+    }));
+  } catch (e) {}
+}
+const altFor = (qid, i) => (LEARN[qid] && LEARN[qid][i]) || [];
+loadLearn();
 const r2 = n => Math.round(n * 2) / 2;
 const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
 const GRID = {A:'#5C1420', B:'#8a4b12', C:'#1e5c3a', D:'#4b2a6b'};
@@ -240,16 +272,169 @@ const stem = (function(){
     return w;
   };
 })();
+const THES = `liquidate|wind up, winding up, wound up, close down, closing down, shut down, shutting down, shutdown, cease operations, cease trading, ceasing, cease, discontinue, discontinued, discontinuing, terminate, termination, dissolve, dissolved, dissolution, liquidation, closure, bankrupt, bankruptcy, insolvent, insolvency, go under, stop operating, stop trading
+labourdispute|strike, strikes, labour, labor, labour difficulties, labor difficulties, industrial action, walkout, walk out, union, unions, workforce unrest, labour unrest, labour disputes, labor disputes, lockout
+shortage|shortages, running out, run out, ran out, runs out, out of stock, scarcity, scarce, unavailability, unavailable, insufficient, not enough, inadequate supply, deficiency, deficient
+supplies|raw material, raw materials, materials, supply, supplier inputs, inputs, consumables, components
+competitor|competitors, competition, competing, rival, rivals, new entrant, new entrants, market entrant
+keypersonnel|key management, key personnel, key staff, key employee, key employees, key people, senior management, top management, main manager, key manager, key managers, key executives, key executive, key officer, senior staff, key individuals, loss of manager, manager leaves, manager leaving
+licence|license, licences, licenses, permit, permits, franchise, franchises, registration, accreditation
+costly|expensive, pricey, uneconomical, high cost, high costs, costs a lot, cost money, cost a lot, costing, expensive to prepare, financially heavy, cost heavy, costliness
+timeconsuming|time consuming, lengthy, takes time, take time, takes a lot of time, taking time, slow, laborious, tedious, long time, much time, lot of time, time intensive, time-intensive, effort intensive
+update|updates, updated, updating, modify, modified, modification, modifications, redraw, redrawn, redrawing, outdated, obsolete, out of date, stale, revise, revised, revision, amend, amended, amendment, change the chart, kept current
+complex|complicated, complexity, bulky, cumbersome, unwieldy, voluminous, many pages, several pages, hard to follow, difficult to follow, hard to read, difficult to read, hard to understand, difficult to understand, confusing, intricate, sophisticated, lengthy chart, hard to interpret, difficult to interpret
+effective|effectiveness, effectively, adequacy, adequate, adequately, operating effectively, working well, work well, works well, functioning, functions properly, operate properly, efficiency, efficient, efficiently
+reliable|reliability, dependable, trustworthy, credible, credibility, believable, trusted, can be relied, relied upon, robust, dependability
+external|outside, outsider, outsiders, third party, third parties, third-party, independent source, independent sources, outside source, outside sources, outside the entity, outside the client, outside parties, from outside, independent of the entity, independent of the client
+oral|verbal, spoken, word of mouth, orally, verbally, verbal statements, oral statements, by word
+original|originals, authentic, genuine, first hand copy
+photocopy|photocopies, photocopied, copy, copies, scan, scans, scanned, fax, faxed, faxes, duplicate, duplicates, reproduction, electronic copy
+documentary|documents, document, written, in writing, paperwork, paper form, documented, hard copy, documentation
+direct|directly, first hand, firsthand, first-hand, personally, by the auditor himself, by the auditor herself, obtained by the auditor, auditor himself, auditor obtains
+indirect|indirectly, inference, infer, inferred, inferring, second hand, secondhand, through management, hearsay, by inference, deduced
+stratum|stratify, stratified, stratification, strata, sub population, subpopulation, subpopulations, sub populations, sub group, subgroup, subgroups, sub groups, segment, segments, segmented, segmenting, categories, category, layers, split into groups, divide into groups, divided into groups, dividing the population, splitting the population, splitting population, similar items
+variability|variation, variations, variance, dispersion, spread, varied, varying, differences between items, fluctuation, volatility, heterogeneity, heterogeneous, diversity
+project|projects, projected, projecting, projection, projections, extrapolate, extrapolated, extrapolating, extrapolation, scale up, scaled up, scaling up, estimated misstatement, estimate the total, estimated total
+reduce|reduces, reduced, reducing, reduction, lower, lowers, lowered, lowering, decrease, decreases, decreased, decreasing, diminish, diminished, minimise, minimize, minimised, minimized, minimising, minimizing, mitigate, mitigated, mitigating, mitigation, cut, cuts, cutting, smaller, fewer, curtail, curb, alleviate, lessen, lessened, shrink, trim, limit the risk, limit risk
+increase|increases, increased, increasing, raise, raises, raised, raising, higher, bigger, larger, greater, grow, grows, growth, boost, enhance, enhanced, enhancing, improve, improves, improved, improving, improvement, elevate, escalate, heighten, heightened, expand, expanded, rise, rises, rising
+overstate|overstated, overstating, overstatement, inflate, inflated, inflating, inflation of, overvalue, overvalued, overvaluing, overvaluation, too high, exaggerate, exaggerated, exaggeration, overrecord, over record, over-record, overreported, over reported, overreport
+understate|understated, understating, understatement, undervalue, undervalued, undervaluing, undervaluation, too low, underreport, under report, under reported, underrecord, under record, omit income, deflate, deflated
+theft|steal, steals, stole, stolen, stealing, thefts, embezzle, embezzled, embezzlement, embezzling, misappropriate, misappropriated, misappropriation, misappropriating, pilfer, pilfered, pilferage, pilfering, fraud, frauds, fraudulent, fraudulently, defalcation, siphon, siphoned, siphoning, swindle, larceny, misuse of assets, loss of assets, lost assets, abuse of assets
+segregation|separation of duties, separation, segregate, segregated, division of duties, divide duties, incompatible duties, incompatible functions, separate duties, separating duties, split duties, one person handles, single person, same person, two employees handle, only two employees, only two staff, few staff, few employees, small team
+classification|classify, classified, classifying, misclassify, misclassified, misclassifying, miss classify, miss classified, miss-classify, miss-classified, categorise, categorize, categorised, categorized, categorisation, wrongly classified, wrongly classify, wrong classification, incorrectly classified, incorrect classification, mis-classification
+timely|on time, promptly, prompt, in time, timeliness, timeously, time frame, timeframe, within time, within the deadline, on a timely basis, without delay, delay, delayed, delays, late, lately, not on time, belated
+withhold|withheld, withholding, withholdings, withholds, tax deducted, deducted at source, tax deduction, deduct tax
+deposit|deposited, depositing, deposits, remit, remitted, remitting, remittance, paid into, pay into, paid to authorities, deposited with
+ineligible|not eligible, not entitled, unentitled, undeserving, unqualified recipients, not qualified recipients, outsiders, unauthorized persons, unauthorised persons, ineligibility
+issue|issued, issuing, issues, give, gave, given, giving, gives, distribute, distributed, distributing, distribution, dispense, dispensed, dispensing, handed out, hand out, release, released, releasing, supplied, disbursed
+employee|employees, staff, workers, worker, personnel, workforce, officer, officers, member of staff, members of staff, team members, clerks, clerk
+beneficiary|beneficiaries, recipient, recipients, needy, patients, patient, underprivileged, poor people, receivers, intended persons
+requirement|requirements, criteria, conditions, condition, prerequisites, prerequisite, eligibility, qualifying, qualification criteria, rules, terms
+prepare|prepared, preparing, preparation, compile, compiled, compiling, draft, drafted, drafting, construct, constructed
+understand|understanding, comprehend, comprehension, grasp, appreciate, appreciation, familiar, familiarity with, familiarise, familiarize, knowledge of, know the, awareness, aware of, aware
+independence|independent, independently, impartial, impartiality, unbiased, free from influence, free of influence, objective, objectivity, neutral, neutrality, no conflict, free from conflict, free of bias
+bias|biased, prejudice, prejudiced, partiality, partial, one sided, one-sided, slanted, favouritism, favoritism
+pressure|pressured, pressurise, pressurize, pressurised, pressurized, tight deadline, tight deadlines, strict deadline, strict deadlines, time pressure, time limitation, deadline pressure, time limit, time limits, time constraint, time constraints, hurry, hurried, rush, rushed, rushing, urgency
+intimidate|intimidation, intimidated, intimidating, coerce, coerced, coercion, threaten, threatened, bully, bullied, undue pressure, undue influence, pressurised by, forced, force
+selfreview|self review, self-review, review own work, reviewing own work, review his own work, review her own work, audit his own work, audit her own work, audit own work, auditing own work, check own work, checking his own work, audit his own, own work
+selfinterest|self interest, self-interest, personal gain, financial gain, fee dependence, fees dependence, overdependence on fees, dependence on fees, fee pressure, fee reliance, reliance on fees
+familiarity|familiar relationship, close relationship, close relations, close relative, close relatives, family relationship, family member, family members, relative, relatives, friendship, friend, friends, personal relationship, long association, long association with, long-standing, close personal
+advocacy|advocate, advocating, promote client, promoting client, promote the client, take sides, taking sides, represent the client, defend the client
+integrity|honest, honesty, straightforward, straightforwardness, truthful, truthfulness, upright, ethical behavior, ethical behaviour
+competence|competent, competency, professional competence, skills, skill, skilled, expertise, expert, experienced, experience, know how, know-how, capability, capabilities, capable, qualified staff, specialised knowledge, specialized knowledge, specialist knowledge, technical knowledge, due care, diligence, diligent
+confidential|confidentiality, secret, secrecy, privacy, private information, non disclosure, nondisclosure, not disclose, not to disclose, keep information secret, sensitive information
+safeguard|safeguards, protection, protect, protective measures, preventive measures, preventive measure, protect against, countermeasure, countermeasures, remedy, remedies, remedial, remedial action, remedial measures, mitigating action, mitigating measures
+rotate|rotation, rotating, rotated, change partner, changing partner, replace partner, replacing partner, replacing the partner, change of partner, switch partner, partner rotation
+resign|resignation, resigned, resigning, withdraw from engagement, withdraw from the engagement, withdrawal, decline engagement, decline the engagement, decline appointment, not accept, refuse engagement, refuse the engagement, turn down, step down, withdraw, withdrawn
+accept|accepts, accepted, accepting, acceptance, take on, taking on, take up, accept engagement, accept appointment, appointment accepted
+appoint|appointed, appointing, appointment, appoints, nominate, nominated, nomination, elect, elected, engage, engaged
+remove|removed, removal, removing, dismiss, dismissed, dismissal, discharge, discharged, oust, ousted, terminate auditor, replace auditor, replacing auditor, revoke, revoked, revoking, revocation, disable, disabled, disabling, deactivate, deactivated, deactivation, delete, deleted, deletion, cancel, cancelled, canceled, cancellation, withdraw access, withdrawing access
+consult|consultation, consulted, consulting, discuss, discussed, discussing, discussion, discussions, seek advice, seeking advice, take advice, taking advice, seek guidance, obtain advice, obtain advise, advise from, refer to, consult with, talk to, talk with, inform, informed, informing, communicate with, communicated, communicating, communication, notify, notified, notification
+review|reviews, reviewed, reviewing, evaluation, evaluate, evaluated, evaluating, assess, assessed, assessing, assessment, appraise, appraisal, scrutinise, scrutinize, scrutiny, check, checked, checking, checks, verify, verified, verifying, verification, evaluates, judge, judged, judging, read, reading, go through, going through, look through, looking through, went through
+examine|examined, examining, examination, inspect, inspected, inspecting, inspection, vouch, vouched, vouching, vouching for, look at, looked at, looking at, observe, observed, observing, observation, inspects, scan documents, study, studied, studying, analyse, analyze, analysed, analyzed, analysis, analysing, analyzing, investigate, investigated, investigating, investigation
+reperform|recalculate, recalculated, recalculating, recalculation, recompute, recomputed, recomputing, reperformed, reperforming, reperformance, redo, redone, redoing, re-perform, re-calculate, recheck own, independently calculate, independently recalculate, independently compute
+inquire|enquire, enquired, enquiring, enquiry, enquiries, inquired, inquiring, inquiry, inquiries, ask, asks, asked, asking, query, queries, queried, interview, interviewed, interviewing, question, questioned, questioning, make enquiries, make inquiries, ask management, ask questions
+confirm|confirms, confirmed, confirming, confirmation, confirmations, external confirmation, circularise, circularize, circularised, circularized, circularising, send letters, send letter, write to, writing to, third party confirmation, balance confirmation, direct communication
+obtain|obtains, obtained, obtaining, acquire, acquired, acquiring, gather, gathered, gathering, collect, collected, collecting, collection of, receive, received, receiving, procure, procured, procurement of
+compare|compared, comparing, comparison, comparisons, agree to, agreeing to, agreed to, agree with, agreeing with, agree the, match, matched, matching, tie, tied, tie in, tie up, cross check, cross-check, cross checked, cross-checked, cross checking, crosscheck, trace, traced, tracing, trace to, reconcile, reconciled, reconciling, reconciliation, reconciliations, compare with, compared with, compared to, against
+select|selected, selecting, selection, choose, chosen, choosing, pick, picked, picking, sample, samples, sampling, sampled, test check, test checks, test-check, test-checking, test basis, on a test basis
+test|tests, tested, testing, perform tests, carrying out tests, carry out tests, trial, trials, try out
+approve|approved, approving, approval, approvals, authorise, authorize, authorised, authorized, authorisation, authorization, authorising, authorizing, sanction, sanctioned, sanctions, sign off, signed off, signing off, sign-off, endorse, endorsed, endorsement, permission, permissions, permitted, pre approval, pre-approval, pre approved, counter sign, countersign, countersigned, countersignature, countersigning
+record|records, recorded, recording, recorded in, entered, entering, entry, entries, enter, post, posted, posting, journal entry, journal entries, book, booked, booking, booked in, bookkeeping, accounted for, accounting for, recognise, recognize, recognised, recognized, recognition, recognising, recognizing
+disclose|discloses, disclosed, disclosing, disclosure, disclosures, reveal, revealed, revealing, report in notes, notes to the accounts, notes to accounts, notes to the financial statements, make known, made known, present in
+workpaper|documenting, working paper, working papers, workpaper, workpapers, audit file, audit files, written record, written records, record of work, retain, retained, retaining, retention, keep on file, file note, file notes, on file
+plan|plans, planned, planning, planner, strategy, strategies, strategic, audit approach, audit programme, audit program, schedule, scheduling, schedules, scheduled, timetable
+risk|risks, risky, riskier, riskiest, danger, dangers, dangerous, exposure, exposed, exposures, vulnerable, vulnerability, vulnerabilities, hazard, threat of, potential for, likelihood, chance of, possibility of, susceptible, susceptibility, prone, prone to, at risk
+misstate|misstatement, misstatements, misstated, misstating, error, errors, mistake, mistakes, inaccuracy, inaccuracies, incorrect, incorrectly, inaccurate, wrong, wrongly, erroneous, in error, wrongful, wrongfully, faulty, flaw, flawed, flaws, misrepresent, misrepresented, misrepresentation, distort, distorted, distortion, mis-statement, mis-statements, misreport, misreported
+inherent|inherently, built in, built-in, by nature, nature of the, intrinsic, naturally, in itself
+detection|detect, detected, detecting, detects, detective, discover, discovered, discovering, discovers, uncover, uncovered, uncovering, find out, found out, identify errors, spot, spotted, spotting, notice, noticed, noticing, catch, caught, catching
+prevent|prevents, prevented, preventing, prevention, preventive, preventative, stop, stopped, stopping, deter, deterred, deterrent, deterrence, avoid, avoided, avoiding, avoidance, forestall, guard against, guarding against, protect from
+control|controls, controlled, controlling, internal control, internal controls, control system, control systems, control procedures, control activities, control environment, safeguards in place, checks and balances, internalcontrol
+weakness|weaknesses, weak, weaker, deficiency in control, deficiencies, shortcoming, shortcomings, drawback, drawbacks, limitation, limitations, disadvantage, disadvantages, downside, downsides, flaw in, loophole, loopholes, gap, gaps, lapse, lapses, vulnerability in, defect, defects, defective, problem, problems
+advantage|advantages, benefit, benefits, beneficial, merit, merits, plus, plus point, positive, positives, strength, strengths, upside, useful, usefulness, helps, helpful, assist, assists, assisting, aid, aids
+evidence|audit evidence, proof, support, supported, supporting, substantiate, substantiated, corroborate, corroborated, corroboration, basis for opinion, justify, justified, justification, backing, back up, backup, validate, validated, validation
+sufficient|sufficiency, enough, adequate evidence, adequate amount, quantity, appropriate, appropriateness, suitable, suitability, relevance, relevant, quality of evidence, amount of evidence, quantity of evidence
+representation|representations, written representation, written representations, management representation, management representations, representation letter, rep letter, letter of representation, management confirmation, written confirmation from management, management letter confirming, written statement from management, written assertion
+opinion|opinions, audit opinion, auditor opinion, auditor's opinion, auditors opinion, view, views, conclusion on the financial statements, true and fair view, true and fair, fairly presents, present fairly, give a view, express a view, express an opinion, expressing an opinion, express opinion
+modify|modifies, modified, modifying, modification to opinion, modified opinion, qualified opinion, qualify, qualified, qualifying, qualification, adverse, adverse opinion, disclaimer, disclaim, disclaimed, disclaiming, disclaimer of opinion, qualify the opinion, qualified report, modified report, qualified audit report, modified audit report
+emphasis|emphasise, emphasize, emphasised, emphasized, emphasising, emphasizing, emphasis of matter, emphasis paragraph, highlight, highlighted, highlighting, draw attention, drawing attention, draw users attention, bring attention, other matter, other matter paragraph
+pervasive|pervasively, widespread, wide spread, spread throughout, affect many, affects many, affecting many, affects most, affecting most, affect the whole, affecting the whole, throughout the financial statements, majority of the financial statements, fundamental
+goingconcern|going concern, continue as a going concern, ability to continue, continue in operation, continue operations, continue operating, continue business, continue trading, continuing operations, remain in business, stay in business, business continuity, remain operational, survive, survival, viable, viability, solvent, solvency, financially stable
+loss|losses, loss making, loss-making, making losses, incurring losses, net loss, net losses, negative profit, operating losses, deficit, deficits, negative earnings, unprofitable, unprofitability, not profitable, poor results, poor performance, declining profits, falling profits, poor profitability
+cashflow|cash flow, cash flows, negative cash flow, negative operating cash flow, cash shortage, shortage of cash, cash problems, cash crunch, liquidity, liquidity problems, liquidity problem, cash strapped, cash-strapped, unable to pay, inability to pay, inability to pay debts, cannot pay, cannot pay its debts, default, defaults, defaulted, default on loans, default on loan, loan default, breach of covenant, breach of covenants, covenant, covenants, breach of loan, borrowing difficulties, difficulty obtaining finance, difficulty in obtaining finance, no funding, withdrawal of finance, withdrawal of funding, lenders withdraw, loan not renewed, borrowings due, loans due, borrowings falling due, loans falling due, current liabilities exceed, current liabilities exceeding, negative working capital, working capital deficit, net current liabilities, net liabilities, net liability position, creditors pressing, creditors demanding, creditors not paid, arrears, overdue, overdue payments
+subsequent|after year end, after the year end, after the reporting date, after reporting date, after the balance sheet date, after balance sheet date, post year end, post-year end, post balance sheet, post-balance sheet, events after, later events, later, afterwards, following year end, following the year end, up to the date of the report, between the reporting date and, subsequent events, subsequent event
+governance|tcwg, those charged with governance, board, board of directors, directors, audit committee, supervisory board, oversight body, governing body, those responsible for oversight, those with oversight, committee members
+group|groups, group auditor, component, components, component auditor, component auditors, subsidiary, subsidiaries, associate, associates, joint venture, consolidated, consolidation, group financial statements, parent company, holding company
+sampling|sample, samples, sampled, samples size, sample size, sampling risk, non sampling risk, tolerable misstatement, tolerable rate, deviation rate, expected deviation, expected misstatement, population, populations, sampling unit, sampling units, monetary unit sampling, mus, statistical sampling, non statistical sampling, nonstatistical, attribute sampling, random selection, random sample, systematic selection, haphazard, haphazard selection, block selection, judgemental selection, judgmental selection
+anomaly|anomalies, isolated, one off, one-off, one time, one-time, rare, rarely, unusual one, not representative, non representative, unrepresentative, not representative of, exceptional error, exceptional errors, freak, sporadic
+nonsampling|non sampling, non-sampling, other than sampling, not related to sampling, unrelated to sampling, wrong conclusion, erroneous conclusion, reach wrong conclusion, reaching wrong conclusion, incorrect conclusion, inappropriate procedures, inappropriate audit procedures, wrong procedures, misinterpret, misinterpreted, misinterpretation, misunderstand, misunderstood, misunderstanding, fail to recognise, fail to recognize, failure to recognise, failure to recognize, fail to spot, failure to spot, not spot, not notice, not detect misstatement, not detecting, overlook, overlooked, overlooking, miss, missed, missing an error
+analytical|analytic, analytical procedure, analytical procedures, ratio analysis, ratio, ratios, trend analysis, trends, trend, comparison with prior year, comparing with prior year, compare with prior year, compare with last year, comparison with last year, year on year, year-on-year, variance analysis, fluctuation analysis, expectation, expectations, reasonableness test, reasonableness tests, predictive test, predictive tests
+substantive|substantive procedure, substantive procedures, substantive test, substantive tests, substantive testing, tests of details, test of details, test of detail, tests of detail, detail testing, direct testing
+quality|qualitative, standards of quality, quality control, quality management, qualitycontrol, quality assurance, qa
+engagementqc|eqcr, eqc, engagement quality control review, engagement quality review, engagement quality control reviewer, engagement quality reviewer, engagement quality control partner, quality control partner, quality control reviewer, quality reviewer, independent reviewer, independent review partner, independent partner review, second partner review, second partner, concurring partner review, hot review, cold review, pre issuance review, pre-issuance review, before issuing the report
+supervise|supervision, supervised, supervising, supervisor, supervisors, direct and supervise, oversee, oversaw, overseeing, oversight, monitor, monitored, monitoring, monitors, guide, guided, guiding, guidance, coaching, coach, mentor, mentoring, mentored
+delegate|delegated, delegating, delegation, assign, assigned, assigning, assignment of staff, allocate, allocated, allocating, allocation, allocation of staff, staffing, staff the engagement, team selection, assignment
+password|passwords, pass word, pass words, login, logins, log in, log-in, log ins, log-ins, logon, log on, log-on, logged in, username, usernames, user id, user ids, user identification, authentication, authenticate, authenticated, credentials, pin, pins, two factor, two-factor, 2fa, multi factor, multi-factor, mfa, token, tokens, smart card, smart cards, biometric, biometrics, fingerprint, fingerprints
+logoff|log off, log-off, logged off, logging off, logout, log out, log-out, automatic logoff, automatic log off, automatic log-off, auto logoff, auto log off, session timeout, session time out, session time-out, time out, time-out, timeout, idle, inactive, inactivity, after inactivity, after a period of inactivity, locked after, auto lock, auto-lock, screen lock, screen saver, screensaver
+audittrail|audit trail, audit trails, log, logs, logged, logging, activity log, activity logs, access log, access logs, transaction log, transaction logs, system log, system logs, user activity, activity of users, monitor activity, monitoring activity, track activity, tracking, tracked, trace activity, traceable, traceability, accountability, exception report, exception reports, exceptions report, exceptions reports
+accessrights|access right, access rights, access profile, access profiles, role based, role-based, role based access, role-based access, rbac, least privilege, need to know, need-to-know, privileges, privilege, authorised access, authorized access, restricted access, restrict access, restricting access, access restrictions, access restriction, access limited, limit access, limiting access, limited access, allowed access, permitted access, grant access, granting access, user rights, user permissions, permission levels
+backup|backups, back up, back ups, back-up, back-ups, backed up, backing up, offsite, off site, off-site, offsite storage, off site storage, disaster recovery, drp, recovery plan, recovery plans, business continuity plan, bcp, contingency plan, contingency plans, contingency planning, restore, restored, restoration, recovery, recover, recovered, redundancy, redundant, replication, mirror, mirrored, mirroring, standby, hot site, cold site, warm site, alternate site, alternative site
+firewall|firewalls, antivirus, anti virus, anti-virus, virus, viruses, malware, malicious software, intrusion, intrusion detection, intrusion prevention, encryption, encrypt, encrypted, encrypting, cryptography, cyber, cybersecurity, cyber security, hack, hacked, hacker, hackers, hacking, unauthorised access, unauthorized access, unauthorised users, unauthorized users, external attack, attacks, attack, network security, perimeter security, penetration test, penetration testing, vulnerability scan, vulnerability scanning, security patch, security patches, patch, patches, patching
+caat|caats, computer assisted audit techniques, computer assisted audit technique, computer aided audit techniques, computer-assisted audit techniques, audit software, generalised audit software, generalized audit software, gas, test data, test data approach, integrated test facility, itf, embedded audit module, embedded audit modules, eam, data analytics, data analysis tools, audit command language, acl, idea software, excel analysis, data extraction, extract data, extracting data, extract the data, scripts, script, queries on data, run queries, run queries on data, parallel simulation
+programchange|program change, program changes, programme change, programme changes, change management, change control, changes to programs, changes to programmes, changes to software, program development, programme development, system development, systems development, development and testing, development of programs, testing of changes, user acceptance, user acceptance testing, uat, authorised changes, authorized changes, change request, change requests, change approval, approval of changes, data migration, data conversion, parallel run, parallel running, cutover, cut over, cut-over, go live, go-live
+inputcontrol|input control, input controls, data input, data entry, data capture, validation checks, validation check, edit checks, edit check, edit checks and validation, range check, range checks, limit check, limit checks, reasonableness check, reasonableness checks, check digit, check digits, completeness check, completeness checks, format check, format checks, existence check, existence checks, sequence check, sequence checks, batch total, batch totals, control total, control totals, hash total, hash totals, record count, record counts, run to run, run-to-run, one for one checking, one-for-one checking, preprinted forms, pre printed forms, pre numbered, pre-numbered, prenumbered, sequentially numbered, sequential numbering, serial numbers, serially numbered, numerical sequence
+inventorycount|stock count, stock counts, stock take, stocktake, stock taking, stocktaking, physical count, physical counts, physical verification, physical inventory, physical stock, physical stock take, physical inventory count, physical inventory counts, inventory count, inventory counts, count instructions, counting instructions, observe the count, observation of count, attend the count, attendance at count, attendance at stock take, attending the stock take, attending the count, counted, counts, counting, count sheets, count sheet, count records, count slips, test counts, test count, count to record, record to count, count to floor, floor to sheet, sheet to floor, cut off at count
+related|related party, related parties, relatedparty, connected party, connected parties, connected person, connected persons, associated party, associated parties, associated company, associated companies, associated undertaking, associated undertakings, sponsor, sponsors, close family, key management personnel, kmp
+lawsregs|laws, regulations, legal, legally, law, regulation, regulatory, regulator, regulators, statute, statutory, statutes, legislation, legislative, ordinance, ordinances, rule of law, compliance, comply, complied, complying, non compliance, noncompliance, non-compliance, breach, breaches, breached, breaching, violate, violated, violation, violations, contravene, contravened, contravention, contraventions, illegal, illegally, unlawful, unlawfully, lawful, lawfully, secp, sbp, fbr, pcaob, icap, icap code, companies act, companies act 2017, companies ordinance
+internal|internally, internally generated, generated internally, own records, own system, own systems, clients own, entitys own, companys own, in house, inhouse, produced by the client, produced by the entity, generated by the client, generated by the entity, prepared by management, within the entity, within the company, from the clients records, from the entitys records
+absence|lack, lacks, lacking, lack of, absent, no one, nobody, without
+flow|flows, flowing, move, moves, moving, movement, routing, route, path, paths, sequence of activities, sequence of events, process flow, flow of documents, document flow
+detail|details, detailed, in depth, in-depth, thorough, thoroughly, specifics, specific details, granular, fine detail
+happen|happens, happened, happening, actually happens, actual practice, in practice, in reality, real life, real-life, really happens, really happen, actual operation, actual operations, what actually, what really, practical operation, as operated, operating in practice
+describe|describes, described, describing, description, explain, explained, explaining, explanation, says, said, claimed, claim, claims, stated by staff, as told, as described by, as per staff, according to staff, according to management, by the clients staff, client staff, entity staff
+symbol|symbols, notation, notations, standard symbols, conventions, convention, standard set of symbols, icons, shapes
+computer|computers, computerised, computerized, computerisation, computerization, it system, it systems, it environment, it based, it-based, automated, automation, automatic, programmed, programme, programmes, program, programs, software, system logic, electronic, digital, online, on line, on-line, erp, application, applications
+limitation|limitations, limit, limits, limited, constraint, constraints, restriction, restrictions, restricted
+form|forms, format, formats, shape, shapes, type of, kind of, manner, mode, nature of evidence
+cap|capped, capping, maximum, ceiling, upper limit, restricted to, limited to, not exceed, should not exceed, not more than, imprest, float, fixed amount, fixed limit, set limit, limit on the amount, restrict the amount, limit the amount
+occasional|surprise, periodic, periodically, regular, regularly, random, randomly, spot check, spot checks, spot-check, unannounced, from time to time, intermittent, intermittently, sudden, ad hoc, now and then, at intervals, routine
+custody|handle, handles, handled, handling, hold, holds, holding, held, in charge of, charge of, responsible for holding, keeper, custodian, safekeeping, safe keeping, keep safe, locked safe, safe, lock, locked, locks, vault, strongroom, strong room
+approximately|about, around, roughly, nearly, approx, circa, almost, close to
+draft|drafts, proposed, propose, proposing, proposal, preliminary, tentative, unsigned, provisional, yet to be issued, not yet issued, before issue, before it is issued, pre issuance
+formulate|formulating, formulated, forming, formed, drawn up, drawing up, arrive at, arrived at, arriving at, derive, derived, deriving, framing, framed
+reached|reach, reaches, reaching, arrived, concluded, drawn, drew, come to, came to, coming to, made, makes, making
+leaver|leavers, employees who leave, staff who leave, people who leave, ex employee, ex employees, ex-employees, former employee, former employees, resigned employees, terminated employees, left the company, who have left, have left, transferred employees, transferees, transferred staff, employees transferred, movers, job change, change of job, change jobs, changing jobs`;
+const TH = {}, PHMAP = {};
+(function(){
+  const lines = THES.split('\n').filter(Boolean), ph = [];
+  const norm = s => s.toLowerCase().replace(/[’']/g,'').replace(/[-\s]+/g,' ').trim();
+  lines.forEach(l => { const hs = stem(l.slice(0, l.indexOf('|')).trim().toLowerCase()); TH[hs] = hs; });
+  lines.forEach(l => {
+    const i = l.indexOf('|'), head = l.slice(0, i).trim().toLowerCase(), hs = stem(head);
+    l.slice(i + 1).split(',').forEach(m => {
+      m = norm(m); if (!m) return;
+      if (m.indexOf(' ') >= 0){ if (PHMAP[m] === undefined){ PHMAP[m] = head; ph.push(m); } }
+      else { const s = stem(SYN[m] || m); if (TH[s] === undefined) TH[s] = hs; }
+    });
+  });
+  ph.sort((a, b) => b.length - a.length);
+  window.PHRE = ph.length ? new RegExp('(^|[^a-z])(' + ph.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![a-z])', 'g') : null;
+})();
+const CS = s => TH[s] || s;
+const GEN = {};
+'difficult hard easy good bad may might can become set standard require requires required large small many several especially lack absence mean means include includes including such also thus therefore however another proper properly provide provides general generally related relating relation shows show shown ensure ensures ensuring use used using usually normally typically various certain particular specific due based hence arise arises arising result results resulting lead leads leading cause causes causing way ways thing things matter matters whole entire overall review reviews reviewed examine inspect obtain obtained consult discuss compare test tests select selected record recorded plan planned assess assessed evaluate check verify ensure consider considered evidence appropriate sufficient adequate relevant effect effects impact need needs needed whether form exist exists exist formulating propose proposed reach reached made make makes'.split(' ').forEach(w => { GEN[CS(stem(SYN[w] || w))] = 1; });
 const STEMCACHE = {};
 function toStems(text){
   let t = ' ' + String(text || '').toLowerCase().replace(/[’']/g,'') + ' ';
   PHRASES.forEach(p => { t = t.replace(p[0], p[1]); });
+  t = t.replace(/[-\s]+/g,' ');
+  if (PHRE) t = t.replace(PHRE, function(m, pre, p){ return pre + ' ' + PHMAP[p] + ' '; });
   t = t.replace(/[^a-z0-9\s]/g,' ');
   const out = [];
   t.split(/\s+/).forEach(w => {
     if (!w || /^\d+$/.test(w) || w.length < 2 || STOP.has(w)) return;
     const k = SYN[w] || w;
-    let s = STEMCACHE[k]; if (s === undefined) s = STEMCACHE[k] = stem(k);
+    let s = STEMCACHE[k]; if (s === undefined) s = STEMCACHE[k] = CS(stem(k));
     out.push(s);
   });
   return out;
@@ -310,7 +495,7 @@ function parseAnswer(text){
     const b = ln.match(/^(\s*)[-*•]\s+(.*)$/);
     if (b){ const lvl = Math.floor(b[1].length / 2); if (lvl === 0 || !cur) push(b[2].trim(), section, 'bullet'); else { cur.children.push(b[2].trim()); } continue; }
     const p = ln.trim();
-    if (/:$/.test(p) && p.length < 120){ section = p.replace(/:$/,''); cur = null; continue; }
+    if ((/:$/.test(p) && p.length < 120) || (p.split(/\s+/).length <= 3 && !/[.;,]$/.test(p))){ section = p.replace(/:$/,''); cur = null; continue; }
     push(p, section, 'para');
   }
   pts.forEach(p => { p.full = [p.text].concat(p.children).join(' '); });
@@ -328,7 +513,7 @@ function deriveScheme(q){
   }
   const pts = parseAnswer(q.suggestedAnswer); const n = Math.max(pts.length, 1);
   let R = requiredCount(q.questionText);
-  if (!R || R > n) R = n <= marks * 2 ? n : Math.max(1, Math.round(marks));
+  if (!R || R > n) R = n <= marks ? n : (n <= marks * 1.5 ? Math.max(1, Math.round(marks)) : (n <= marks * 2 ? n : Math.max(1, Math.round(marks))));
   const pv = marks / R;
   pts.forEach(p => { p.value = pv; });
   const groups = [], idx = {};
@@ -382,7 +567,7 @@ function buildWindows(units){
   const wins = [];
   for (let i = 0; i < units.length; i++) for (let k = 1; k <= 3 && i + k <= units.length; k++){
     const slice = units.slice(i, i + k); const tokens = [].concat(...slice.map(u => u.tokens));
-    wins.push({text: slice.map(u => u.text).join(' '), tokens, set: new Set(tokens), vec: tfidf(tokens)});
+    wins.push({text: slice.map(u => u.text).join(' '), tokens, set: new Set(tokens), vec: tfidf(tokens), i: i, k: k});
   }
   return wins;
 }
@@ -390,28 +575,77 @@ function keyStems(tokens, topN){
   const seen = {}; tokens.forEach(t => { seen[t] = 1; });
   return Object.keys(seen).sort((a, b) => idf(b) - idf(a)).slice(0, topN || 14);
 }
-const LO = 0.28, HI = 0.62;            // concept score at which credit starts / is full
+/* typo tolerance: same first letter, length within 1, one edit apart (only for words of 6+ letters) */
+function near(a, b){
+  if (a === b) return true;
+  const la = a.length, lb = b.length;
+  if (la < 6 || lb < 6 || Math.abs(la - lb) > 1 || a.charCodeAt(0) !== b.charCodeAt(0)) return false;
+  let i = 0; while (i < la && i < lb && a.charCodeAt(i) === b.charCodeAt(i)) i++;
+  if (la === lb) return a.slice(i + 1) === b.slice(i + 1) || (a.charCodeAt(i) === b.charCodeAt(i + 1) && a.charCodeAt(i + 1) === b.charCodeAt(i) && a.slice(i + 2) === b.slice(i + 2));
+  return la > lb ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i);
+}
+function has(set, k){
+  if (set.has(k)) return 1;
+  if (k.length >= 6){ for (const s of set) if (near(k, s)) return 0.9; }
+  return 0;
+}
+let LASTN = 0, LASTHI = 0;
+function recall(keys, set){
+  let hit = 0, tot = 0, n = 0, mx = 0; for (let i = 0; i < keys.length; i++){ const h = has(set, keys[i].k); tot += keys[i].w; hit += keys[i].w * h; if (h){ n++; const v = idf(keys[i].k); if (v > mx) mx = v; } }
+  LASTN = n; LASTHI = mx; return tot ? hit / tot : 0;
+}
+/* a single shared word is not evidence of a point: with only one matched key the score is halved */
+function guard(r, keys){ if (LASTN < 2 && keys.length >= 4) r *= 0.5; if (LASTHI < MINHI) r *= 0.4; return r; }
+/* Prepare a marking scheme once: weight every key stem of every point.
+   A stem that appears in many points of the same question (e.g. "reliable", "evidence") says little about which point
+   the student has made, so it is down-weighted; stems unique to one point carry the weight. */
+function prepareScheme(scheme, q){
+  if (scheme._ready) return;
+  const qset = new Set(toStems(q && q.questionText ? q.questionText : ''));
+  const pts = []; scheme.groups.forEach(g => g.points.forEach(p => pts.push(p)));
+  const df = {};
+  pts.forEach((p, pi) => { p._i = pi; p._toks = toStems(p.full); p._set = new Set(p._toks); p._set.forEach(s => { df[s] = (df[s] || 0) + 1; }); });
+  const wt = s => idf(s) * (GEN[s] ? 0.3 : 1) * (qset.has(s) ? QW : 1) / (1 + DFK * ((df[s] || 1) - 1));
+  pts.forEach(p => {
+    const all = [...p._set].map(k => ({k, w: wt(k)})).sort((a, b) => b.w - a.w);
+    const n = Math.max(KN_MIN, Math.min(KN_MAX, Math.ceil(all.length * KN_FRAC)));
+    p._keys = all.slice(0, n); p._vec = tfidf(p._toks);
+    p._alts = altFor(q && q.id, p._i).map(txt => { const tk = toStems(txt), st = new Set(tk); return {keys: [...st].map(k => ({k, w: wt(k)})).sort((a, b) => b.w - a.w).slice(0, 16), vec: tfidf(tk)}; }).filter(a => a.keys.length >= 3);
+    // the "head" of a point: the text before the colon, else the first clause. Examiners credit the key idea even without the explanation.
+    let head = '', ci = p.text.indexOf(':');
+    if (ci > 8 && ci < 140) head = p.text.slice(0, ci); else { const m = p.text.match(/^[^.;]{12,200}/); head = m ? m[0] : ''; }
+    const hset = new Set(toStems(head));
+    p._head = hset.size >= 3 && hset.size < p._set.size ? [...hset].map(k => ({k, w: wt(k)})).sort((a, b) => b.w - a.w).slice(0, 8) : null;
+  });
+  scheme._ready = true;
+}
+let DFK = 0.8, BONUS_ON = true, BONUS_SCORE = false, BONUS_D = 4, BONUS_CAP = 0.3, MINHI = 2.2, QW = 0.7, LO = 0.2, HI = 0.45, GL_W = 0.55, GL_LEN = 35, KN_MIN = 4, KN_MAX = 16, KN_FRAC = 0.9;            // concept score at which credit starts / is full
 function scorePoint(point, wins, answerSet, studentNums){
-  const toks = toStems(point.full), keys = keyStems(toks, 14), kv = tfidf(toks);
-  const total = keys.reduce((s, k) => s + idf(k), 0) || 1;
+  const keys = point._keys, head = point._head, kv = point._vec;
   let best = 0, bestWin = null;
-  wins.forEach(w => { let hit = 0; keys.forEach(k => { if (w.set.has(k)) hit += idf(k); }); const sc = 0.65 * (hit / total) + 0.35 * cosine(w.vec, kv); if (sc > best){ best = sc; bestWin = w; } });
-  let globalHit = 0; keys.forEach(k => { if (answerSet.has(k)) globalHit += idf(k); });
-  const glob = 0.6 * (globalHit / total);
+  wins.forEach(w => {
+    const lenF = 1 / (1 + Math.max(0, w.tokens.length - GL_LEN) / 70);
+    let r = guard(recall(keys, w.set), keys), sc = (0.85 * r + 0.15 * cosine(w.vec, kv)) * lenF;
+    if (head){ const hr = recall(head, w.set), hs = 0.95 * (LASTN < 2 && head.length >= 3 ? hr * 0.5 : hr) * (LASTHI < MINHI ? 0.4 : 1) * lenF; if (hs > sc) sc = hs; }
+    if (sc > best){ best = sc; bestWin = w; }
+    (point._alts || []).forEach(a => { const r2_ = guard(recall(a.keys, w.set), a.keys), s2 = (0.85 * r2_ + 0.15 * cosine(w.vec, a.vec)) * lenF; if (s2 > best){ best = s2; bestWin = w; } });
+  });
+  let glob = GL_W * guard(recall(keys, answerSet), keys); if (head){ const gh = recall(head, answerSet); glob = Math.max(glob, GL_W * 0.95 * (LASTN < 2 && head.length >= 3 ? gh * 0.5 : gh) * (LASTHI < MINHI ? 0.4 : 1)); }
   let text = Math.max(best, glob);
   const exp = extractNumbers(point.full); let numScore = null, numMissing = [];
   if (exp.length){ let ok = 0; exp.forEach(e => { if (numMatch(e, studentNums)) ok++; else numMissing.push(e); }); numScore = ok / exp.length; text = 0.35 * text + 0.65 * numScore; }
   const credit = Math.max(0, Math.min(1, (text - LO) / (HI - LO)));
-  const missingTerms = keys.filter(k => !(bestWin ? bestWin.set.has(k) : false) && !answerSet.has(k)).slice(0, 5);
-  return {score: text, credit, snippet: bestWin ? bestWin.text : '', keys, missingTerms, numScore, numMissing, exp};
+  const missingTerms = keys.filter(x => !has(bestWin ? bestWin.set : new Set(), x.k) && !has(answerSet, x.k)).slice(0, 5).map(x => x.k);
+  return {score: text, credit, snippet: bestWin ? bestWin.text : '', keys: keys.map(x => x.k), missingTerms, numScore, numMissing, exp, win: bestWin};
 }
 function termLabel(point, stemKey){
   const words = String(point.full).toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/);
-  for (const w of words){ if (!w || STOP.has(w)) continue; const k = SYN[w] || w; if (stem(k) === stemKey) return w; }
+  for (const w of words){ if (!w || STOP.has(w)) continue; const k = SYN[w] || w; if (CS(stem(k)) === stemKey) return w; }
   return stemKey;
 }
 function gradeAnswer(q, answer){
   const scheme = q._scheme || (q._scheme = deriveScheme(q));
+  prepareScheme(scheme, q);
   const units = splitUnits(answer), wins = buildWindows(units);
   const answerSet = new Set([].concat(...units.map(u => u.tokens)));
   const studentNums = extractNumbers(answer);
@@ -425,8 +659,22 @@ function gradeAnswer(q, answer){
     const got = pts.reduce((s, x) => s + x.awarded, 0), max = pts.reduce((s, x) => s + x.max, 0);
     rawTotal += got; return {title: g.title, pts, got, max};
   });
+  // open-list questions ("any four ..."): relevant points that are not in the guide earn half value, flagged for tutor review
+  let bonus = {items: [], marks: 0};
+  if (BONUS_ON && !scheme.custom && scheme.R && scheme.R < scheme.nPoints){
+    const all = [].concat(...groups.map(g => g.pts)), def = scheme.R - all.reduce((s, x) => s + Math.min(1, x.sc.credit), 0);
+    if (def > 0.3){
+      const used = {}; all.forEach(x => { if (x.sc.credit >= 0.4 && x.sc.win) for (let k = 0; k < x.sc.win.k; k++) used[x.sc.win.i + k] = 1; });
+      const topic = new Set(); toStems(q.suggestedAnswer + ' ' + q.questionText).forEach(s => { if (!GEN[s] && idf(s) >= 1.4) topic.add(s); });
+      const cands = [];
+      units.forEach((u, i) => { if (used[i]) return; const d = new Set(u.tokens.filter(s => topic.has(s))); if (u.tokens.length >= 5 && d.size >= BONUS_D) cands.push({text: u.text, n: d.size}); });
+      cands.sort((a, b) => b.n - a.n);
+      const n = Math.min(cands.length, Math.ceil(def / 0.5)), pts = Math.min(def, 0.5 * n, BONUS_CAP * q.marks / scheme.pointValue);
+      if (n){ bonus = {items: cands.slice(0, n).map(c => c.text), marks: Math.round(pts * scheme.pointValue * 100) / 100}; if (BONUS_SCORE) rawTotal += bonus.marks; }
+    }
+  }
   const total = Math.min(q.marks, r2(rawTotal));
-  return {total, max: q.marks, pct: Math.round(total / q.marks * 100), groups, scheme, capped: rawTotal > q.marks + 0.01, wordCount: String(answer).trim().split(/\s+/).filter(Boolean).length, studentNums, answerSet, units};
+  return {bonus, total, max: q.marks, pct: Math.round(total / q.marks * 100), groups, scheme, capped: rawTotal > q.marks + 0.01, wordCount: String(answer).trim().split(/\s+/).filter(Boolean).length, studentNums, answerSet, units};
 }
 
 /* ---------- mistake and exam-technique analysis ---------- */
@@ -554,6 +802,7 @@ function submit(q){
 function band(p){ return p >= 70 ? ['Strong', '#2e7d4f'] : p >= 50 ? ['Satisfactory', '#c27a00'] : ['Needs work', '#b3261e']; }
 function status(c){ return c >= 0.85 ? ['Covered', 'ok'] : c >= 0.35 ? ['Partly covered', 'w'] : ['Not found', 'bad']; }
 function report(q, res, mis, ans){
+  CUR = {q: q, res: res, ans: ans};
   const b = band(res.pct), scheme = res.scheme;
   const steps = buildSteps(q, scheme);
   let h = '<div class="print-only">CAF 08 Audit and Assurance Essentials · Tutor: Muneeb Akhter</div>';
@@ -561,7 +810,7 @@ function report(q, res, mis, ans){
     '<div style="flex:1;min-width:210px"><div class="lab">Your score · ' + esc(q.title) + ' · ' + esc(q.paper) + '</div><div style="font-size:34px;font-weight:700;color:var(--mar2);line-height:1.1">' + res.pct + '%</div><span class="band" style="background:' + b[1] + '">' + b[0] + '</span>' +
     '<div class="bar mt2"><i style="width:' + res.pct + '%;background:' + b[1] + '"></i></div>' +
     '<div class="note mt2">Tutor: Muneeb Akhter · CAF 08 Audit and Assurance Essentials</div></div></div>';
-  h += '<div class="note mt2">Marked on this device by keyword, concept and figure matching against the suggested answer. It estimates coverage and cannot judge quality of reasoning, so treat it as a guide.' +
+  h += '<div class="note mt2">Marked on this device by concept and figure matching against the marking guide. You do not need the exact words of the guide: synonyms, different phrasing, a different order and small spelling slips are accepted, and each marking point is credited if its main idea is present. It cannot judge the quality of reasoning, so treat the score as a guide and check any point you think was missed against the guide below.' +
     (scheme.custom ? '' : ' ' + (scheme.R && scheme.R < scheme.nPoints ? 'The guide lists ' + scheme.nPoints + ' points; ' + scheme.R + ' valid points earn full marks (' + fmt(scheme.pointValue) + ' each).' : 'Each marking point is worth ' + fmt(scheme.pointValue) + '.')) +
     (q.answerSource === 'Drafted' ? ' This question\'s guide is the tutor\'s draft.' : '') + '</div>';
   // per-criterion
@@ -574,10 +823,11 @@ function report(q, res, mis, ans){
       if (x.sc.credit >= 0.85) fb = 'Found in your answer: <i>“' + esc(x.sc.snippet.slice(0, 160)) + (x.sc.snippet.length > 160 ? '…' : '') + '”</i>';
       else if (x.sc.credit >= 0.35) fb = 'Partly there. Missing key terms: ' + (x.sc.missingTerms.length ? esc(x.sc.missingTerms.map(k => termLabel(p, k)).join(', ')) : 'more precise wording') + '.' + (x.sc.numMissing.length ? ' Missing figures: ' + esc(x.sc.numMissing.map(e => e.v).join(', ')) + '.' : '');
       else fb = 'No matching point found. Expected content: ' + esc(p.text.slice(0, 170)) + (p.text.length > 170 ? '…' : '') + (x.sc.missingTerms.length ? ' Key terms: ' + esc(x.sc.missingTerms.map(k => termLabel(p, k)).join(', ')) + '.' : '');
-      h += '<div class="pt"><div class="h"><div class="tx"><span class="chip ' + st[1] + '">' + st[0] + '</span> ' + esc(p.text.length > 150 ? p.text.slice(0, 147) + '…' : p.text) + '</div><div class="mk">' + fmt(x.awarded) + ' / ' + fmt(Math.round(x.max * 10) / 10) + '</div></div><div class="fb">' + fb + '</div></div>';
+      h += '<div class="pt"><div class="h"><div class="tx"><span class="chip ' + st[1] + '">' + st[0] + '</span> ' + esc(p.text.length > 150 ? p.text.slice(0, 147) + '…' : p.text) + '</div><div class="mk">' + fmt(x.awarded) + ' / ' + fmt(Math.round(x.max * 10) / 10) + '</div></div><div class="fb">' + fb + '</div>' + altUI(q, x) + '</div>';
     });
     h += '</div>';
   });
+  if (res.bonus && res.bonus.items.length) h += '<div class="grp"><div class="gh"><span>Additional relevant points (not in the guide)</span><span class="mk">not scored</span></div>' + res.bonus.items.map(x => '<div class="pt"><div class="h"><div class="tx"><span class="chip g">Possibly valid</span> ' + esc(x.length > 170 ? x.slice(0, 167) + '…' : x) + '</div></div></div>').join('') + '<div class="note mt2">These sentences are on the topic but do not match a point in the guide. The computer cannot judge whether they are correct, so they are not scored. If you believe they are valid, ask your tutor to consider them.</div></div>';
   if (res.capped) h += '<div class="note mt2">Marks are capped at the maximum of ' + res.max + '.</div>';
   h += '</div>';
   // numeric
@@ -610,9 +860,89 @@ function report(q, res, mis, ans){
   h += '</div>';
   h += '<details class="card mt"><summary>Full suggested answer (' + (q.answerSource === 'Drafted' ? 'tutor\'s draft' : 'ICAP suggested answer') + ')</summary><div class="in">' + markup(q.suggestedAnswer) + '</div></details>';
   h += '<div class="acts noprint"><button class="btn" onclick="window.print()">Print or save as PDF</button><button class="btn ghost" onclick="document.getElementById(\'practice\').scrollIntoView({behavior:\'smooth\'})">Edit my answer</button></div>';
+  h += reviewBar();
   $('#report').innerHTML = h;
 }
-initFilters(); refresh();
+/* ---------- learning: review requests (students) and approvals (tutor) ---------- */
+let CUR = null, TUTOR = false;
+try { TUTOR = sessionStorage.getItem('caf08_tutor') === '1'; } catch (e) {}
+const reviews = () => { try { return JSON.parse(store.get('caf08off_reviews') || '[]'); } catch (e) { return []; } };
+const saveReviews = a => store.set('caf08off_reviews', JSON.stringify(a));
+function toast(m){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
+function copyText(txt){
+  const done = () => toast('Copied. Paste it in a WhatsApp message.');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done)); else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, done){
+  const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) { window.prompt('Copy this text:', txt); } ta.remove();
+}
+function learnAdd(qid, i, text){
+  let l = {}; try { l = JSON.parse(store.get('caf08off_learned') || '{}'); } catch (e) {}
+  l[qid] = l[qid] || {}; l[qid][i] = l[qid][i] || []; if (l[qid][i].indexOf(text) < 0) l[qid][i].push(text);
+  store.set('caf08off_learned', JSON.stringify(l)); loadLearn();
+  const q = ALL.find(x => x.id === qid); if (q) delete q._scheme;
+}
+function learnedCount(){ let n = 0; Object.keys(LEARN).forEach(q => Object.keys(LEARN[q]).forEach(i => { n += LEARN[q][i].length; })); return n; }
+function altUI(q, x){
+  if (x.sc.credit >= 0.85 || !x.point || x.point._i === undefined) return '';
+  const i = x.point._i, snip = x.sc.snippet || '';
+  return '<div class="altbtn noprint"><button class="btn ghost sm" data-act="alt" data-i="' + i + '">' + (TUTOR ? 'Approve a wording for this point' : 'I think my answer covers this point') + '</button>' +
+    '<div class="altbox" id="alt' + i + '" hidden><div class="hint">' + (TUTOR ? 'Type or edit the wording to accept for this point. It will be used for all future marking on this device.' : 'Copy the sentence from your answer that covers this point. It is sent to your tutor, who decides. It does not change your score.') + '</div>' +
+    '<textarea id="alta' + i + '">' + esc(snip) + '</textarea><div class="row"><button class="btn sm" data-act="' + (TUTOR ? 'approve' : 'req') + '" data-i="' + i + '">' + (TUTOR ? 'Approve as correct' : 'Save for tutor review') + '</button></div></div></div>';
+}
+function reviewBar(){
+  if (TUTOR) return '';
+  const n = reviews().length; if (!n) return '';
+  return '<div class="card p mt noprint tp"><b>Saved for tutor review: ' + n + '</b><div class="hint" style="font-size:14px;color:#6b5a52;margin-top:4px">Copy these and send them to your tutor on WhatsApp. If approved, the marker will accept your wording in the next version of the file.</div><div class="acts"><button class="btn sm" data-act="copyreq">Copy my review requests</button><button class="btn ghost sm" data-act="clearreq">Clear</button></div></div>';
+}
+function regrade(){ if (CUR && CUR.ans){ const q = CUR.q; const res = gradeAnswer(q, CUR.ans), mis = analyse(q, res, CUR.ans); store.set('caf08off_' + q.id, String(res.pct)); report(q, res, mis, CUR.ans); } }
+let PENDING = [];
+function renderTutor(){
+  const el = $('#tutor'); if (!TUTOR){ el.innerHTML = ''; return; }
+  let h = '<div class="card p mt tp noprint"><h2 class="sec" style="margin-top:0">Tutor panel</h2><div style="font-size:15px;color:#6b5a52">Approved wordings: <b>' + learnedCount() + '</b>. They apply on this device straight away. To make them permanent for everyone, copy the learned JSON and paste it inside <code>const LEARNED = { }</code> in the file, then upload the file to GitHub.</div>' +
+    '<div class="acts"><button class="btn sm" data-act="copylearn">Copy learned JSON</button><button class="btn ghost sm" data-act="resetlearn">Reset learning on this device</button><button class="btn ghost sm" data-act="exit">Leave tutor mode</button></div>' +
+    '<div class="lab" style="margin-top:14px;font-weight:700">Student review requests</div><textarea id="pasteReq" placeholder="Paste the review requests that students sent you here"></textarea><div class="acts"><button class="btn sm" data-act="loadreq">Load requests</button></div>';
+  PENDING.forEach((r, k) => {
+    const q = ALL.find(x => x.id === r.q);
+    h += '<div class="rq"><div class="q">' + esc(r.q) + (q ? ' · ' + esc(q.title || '') : '') + '</div><div style="margin:4px 0"><b>Point:</b> ' + esc(r.p) + '</div><div><b>Student wrote:</b> ' + esc(r.t) + '</div><div class="acts"><button class="btn sm" data-act="ok" data-k="' + k + '">Approve</button><button class="btn ghost sm" data-act="no" data-k="' + k + '">Reject</button></div></div>';
+  });
+  el.innerHTML = h + '</div>';
+}
+document.addEventListener('click', function(e){
+  const tg = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (tg){
+    const act = tg.getAttribute('data-act'), i = tg.getAttribute('data-i');
+    if (act === 'alt'){ const b = document.getElementById('alt' + i); if (b) b.hidden = !b.hidden; }
+    else if (act === 'req' || act === 'approve'){
+      const ta = document.getElementById('alta' + i), txt = ta ? ta.value.trim() : '';
+      if (txt.split(/\s+/).length < 3){ toast('Write at least a few words.'); return; }
+      const pts = [].concat(...CUR.res.groups.map(g => g.pts)), pt = pts.filter(x => String(x.point._i) === i)[0];
+      if (act === 'req'){ const a = reviews(); a.push({q: CUR.q.id, i: Number(i), p: pt ? pt.point.text.slice(0, 80) : '', t: txt}); saveReviews(a); toast('Saved for your tutor.'); regrade(); }
+      else { learnAdd(CUR.q.id, i, txt); toast('Approved. Marking updated.'); regrade(); renderTutor(); }
+    }
+    else if (act === 'copyreq'){ copyText('CAF08 REVIEW REQUESTS\n' + JSON.stringify(reviews())); }
+    else if (act === 'clearreq'){ saveReviews([]); regrade(); }
+    else if (act === 'copylearn'){ copyText(JSON.stringify(LEARN, null, 1)); }
+    else if (act === 'resetlearn'){ if (confirm('Remove all wordings approved on this device? Those pasted into the file stay.')){ store.set('caf08off_learned', '{}'); loadLearn(); ALL.forEach(q => { delete q._scheme; }); renderTutor(); regrade(); } }
+    else if (act === 'exit'){ TUTOR = false; try { sessionStorage.removeItem('caf08_tutor'); } catch (e) {} renderTutor(); regrade(); }
+    else if (act === 'loadreq'){
+      const raw = $('#pasteReq').value, m = raw.match(/\[[\s\S]*\]/);
+      try { PENDING = m ? JSON.parse(m[0]).filter(r => r && r.q && r.t) : []; } catch (er) { PENDING = []; toast('Could not read that text.'); }
+      renderTutor(); if (!PENDING.length) toast('No requests found.');
+    }
+    else if (act === 'ok'){ const r = PENDING[Number(tg.getAttribute('data-k'))]; if (r){ learnAdd(r.q, r.i, r.t); PENDING.splice(Number(tg.getAttribute('data-k')), 1); toast('Approved.'); renderTutor(); regrade(); } }
+    else if (act === 'no'){ PENDING.splice(Number(tg.getAttribute('data-k')), 1); renderTutor(); }
+    return;
+  }
+  if (e.target && e.target.id === 'tutorLink'){
+    if (TUTOR){ TUTOR = false; try { sessionStorage.removeItem('caf08_tutor'); } catch (er) {} renderTutor(); regrade(); return; }
+    const pin = window.prompt('Tutor PIN:');
+    if (pin === TUTOR_PIN){ TUTOR = true; try { sessionStorage.setItem('caf08_tutor', '1'); } catch (er) {} renderTutor(); regrade(); toast('Tutor mode on.'); }
+    else if (pin !== null) toast('Wrong PIN.');
+  }
+});
+initFilters(); refresh(); renderTutor();
 </script>
 </body>
 </html>
